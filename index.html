@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test de Aptitud: Administración de Recursos Humanos</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .top-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .header-card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      border-top: 8px solid var(--primary);
+      padding: 24px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .header-card h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .header-card p {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      padding: 20px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .question-card.unanswered {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+    }
+
+    .q-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .q-num {
+      color: var(--primary);
+      font-weight: 700;
+      min-width: 24px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .option-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .option-btn:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .option-btn.selected-yes {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .option-btn.selected-no {
+      border-color: #475569;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .question-card.unanswered .error-msg {
+      display: block;
+    }
+
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-submit {
+      flex: 1;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.99);
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 24px;
+      border-radius: 16px;
+      padding: 24px 20px;
+      border: 2px solid transparent;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result-box.apto {
+      display: block;
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .result-box.no-apto {
+      display: block;
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .result-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .result-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .result-stats {
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      opacity: 0.92;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid rgba(0,0,0,0.15);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <div class="progress-header">
+        <span>Progreso del test</span>
+        <span id="progress-text">0 de 10 respondidas</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header-card">
+      <h1>Test de Aptitud: Administración de Recursos Humanos</h1>
+      <p>Responde con sinceridad cada pregunta seleccionando <strong>Sí</strong> o <strong>No</strong> para descubrir si tu perfil encaja con el área de Recursos Humanos.</p>
+    </div>
+
+    <div id="questions-container"></div>
+
+    <div class="actions">
+      <button type="button" class="btn-submit" onclick="evaluarTest()">Ver resultado</button>
+    </div>
+
+    <div id="result-box" class="result-box">
+      <div class="result-badge" id="result-badge"></div>
+      <div class="result-title" id="result-title"></div>
+      <div class="result-stats" id="result-stats"></div>
+      <div class="result-actions">
+        <button type="button" class="btn-secondary" onclick="copiarResultado()" id="copy-btn">Copiar resultado</button>
+        <button type="button" class="btn-secondary" onclick="reiniciarTest()">Volver a intentar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const preguntas = [
+      "¿Te gusta escuchar a las personas y ayudarlas a resolver problemas o malentendidos en un equipo?",
+      "¿Disfrutas organizar actividades, eventos o dinámicas para que un grupo se integre y se lleve bien?",
+      "¿Te interesa entender qué motiva a la gente a dar su mejor esfuerzo y sentirse a gusto en su trabajo?",
+      "¿Tienes paciencia para explicar reglas, trámites o resolver las mismas dudas varias veces con buena actitud?",
+      "¿Te llama la atención entrevistar personas para descubrir sus talentos y decidir en qué puesto encajarían mejor?",
+      "¿Sabes guardar secretos y manejar información personal o delicada con total discreción?",
+      "¿Te ves capaz de mantener la calma y ser justo(a) cuando dos personas están discutiendo?",
+      "¿Te gustaría diseñar cursos, talleres o capacitaciones para enseñarles nuevas habilidades a los demás?",
+      "¿Te sientes cómodo(a) teniendo conversaciones difíciles, como dar retroalimentación o llamar la atención cuando alguien no cumple?",
+      "¿Te interesa aprender sobre leyes laborales, contratos, sueldos y derechos de los trabajadores?"
+    ];
+
+    const respuestas = new Array(preguntas.length).fill(null);
+
+    function renderizarPreguntas() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      preguntas.forEach((texto, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `q-card-${index}`;
+
+        card.innerHTML = `
+          <div class="q-title">
+            <span class="q-num">${index + 1}.</span>
+            <span>${texto}</span>
+          </div>
+          <div class="options-grid">
+            <button type="button" class="option-btn" id="btn-si-${index}" onclick="seleccionar(${index}, 'si')">Sí</button>
+            <button type="button" class="option-btn" id="btn-no-${index}" onclick="seleccionar(${index}, 'no')">No</button>
+          </div>
+          <div class="error-msg">Por favor responde esta pregunta.</div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function seleccionar(index, valor) {
+      respuestas[index] = valor;
+
+      const card = document.getElementById(`q-card-${index}`);
+      card.classList.remove("unanswered");
+
+      const btnSi = document.getElementById(`btn-si-${index}`);
+      const btnNo = document.getElementById(`btn-no-${index}`);
+
+      btnSi.classList.remove("selected-yes");
+      btnNo.classList.remove("selected-no");
+
+      if (valor === "si") {
+        btnSi.classList.add("selected-yes");
+      } else {
+        btnNo.classList.add("selected-no");
+      }
+
+      actualizarProgreso();
+    }
+
+    function actualizarProgreso() {
+      const contestadas = respuestas.filter(r => r !== null).length;
+      const porcentaje = (contestadas / preguntas.length) * 100;
+      document.getElementById("progress-text").textContent = `${contestadas} de ${preguntas.length} respondidas`;
+      document.getElementById("progress-fill").style.width = `${porcentaje}%`;
+    }
+
+    function evaluarTest() {
+      let primeraSinResponder = -1;
+
+      respuestas.forEach((resp, index) => {
+        const card = document.getElementById(`q-card-${index}`);
+        if (resp === null) {
+          card.classList.add("unanswered");
+          if (primeraSinResponder === -1) {
+            primeraSinResponder = index;
+          }
+        } else {
+          card.classList.remove("unanswered");
+        }
+      });
+
+      if (primeraSinResponder !== -1) {
+        const target = document.getElementById(`q-card-${primeraSinResponder}`);
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const totalSi = respuestas.filter(r => r === "si").length;
+      const totalNo = preguntas.length - totalSi;
+      const esApto = totalSi >= 6;
+
+      const resultBox = document.getElementById("result-box");
+      const resultBadge = document.getElementById("result-badge");
+      const resultTitle = document.getElementById("result-title");
+      const resultStats = document.getElementById("result-stats");
+
+      resultBox.className = "result-box " + (esApto ? "apto" : "no-apto");
+
+      if (esApto) {
+        resultBadge.textContent = "Resultado favorable";
+        resultTitle.textContent = "Tu perfil es apto para Administración de Recursos Humanos";
+        resultStats.textContent = `Obtuviste ${totalSi} respuestas "Sí" y ${totalNo} "No" (mayoría afirmativa). Cuentas con habilidades clave para la gestión de talento, comunicación y organización de equipos.`;
+      } else {
+        resultBadge.textContent = "Resultado exploratorio";
+        resultTitle.textContent = "Por ahora tu perfil se inclina hacia otras áreas";
+        resultStats.textContent = `Obtuviste ${totalSi} respuestas "Sí" y ${totalNo} "No". Como no hubo mayoría de respuestas afirmativas, es probable que disfrutes más áreas administrativas, técnicas o de operación directa.`;
+      }
+
+      resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function copiarResultado() {
+      const titulo = document.getElementById("result-title").textContent;
+      const detalle = document.getElementById("result-stats").textContent;
+      const texto = `Test de Aptitud RH:
+${titulo}
+${detalle}`;
+
+      navigator.clipboard.writeText(texto).then(() => {
+        const btn = document.getElementById("copy-btn");
+        btn.textContent = "¡Copiado!";
+        setTimeout(() => { btn.textContent = "Copiar resultado"; }, 2000);
+      });
+    }
+
+    function reiniciarTest() {
+      respuestas.fill(null);
+      document.getElementById("result-box").className = "result-box";
+      renderizarPreguntas();
+      actualizarProgreso();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderizarPreguntas();
+  </script>
+</body>
+</html>
